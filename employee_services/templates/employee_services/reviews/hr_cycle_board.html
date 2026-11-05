@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}{{ cycle.name }}{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+  <div class="page-title" style="margin:0;">{{ cycle.name }}</div>
+  <a href="{% url 'reviews:hr_cycles' %}" class="btn btn-outline btn-sm">All rounds</a>
+</div>
+<div class="page-sub">{{ total }} review{{ total|pluralize }}{% if cycle.deadline %} · deadline {{ cycle.deadline|date:"d M Y" }}{% endif %}</div>
+
+<div class="rv card" style="padding:18px;">
+  <h2 style="margin-top:0;">The link to send to everyone</h2>
+  <p class="rv-muted">Paste it into an Outlook email to your group (for example All Employees). Whoever opens it signs in with their BUP account and starts their own review.
+    {% if cycle.is_open %}<span class="rv-pill">Open</span>{% else %}<span class="rv-pill" style="background:#FBE4E4;color:#6E1818;">Closed</span>{% endif %}</p>
+  <input class="rv-input" id="rv-link" readonly value="{{ link }}" onclick="this.select()">
+  <div class="rv-actions" style="margin-top:12px;">
+    <button type="button" class="rv-btn rv-btn-primary" data-copy="rv-link">Copy link</button>
+    <button type="button" class="rv-btn" data-copy="rv-message">Copy a ready-made message</button>
+    <form method="POST" style="margin:0;">{% csrf_token %}
+      {% if cycle.is_open %}<input type="hidden" name="action" value="close_round"><button type="submit" class="rv-btn rv-btn-danger">Close the link</button>
+      {% else %}<input type="hidden" name="action" value="open_round"><button type="submit" class="rv-btn">Open the link again</button>{% endif %}
+    </form>
+  </div>
+  <textarea id="rv-message" class="rv-textarea" readonly style="margin-top:12px;min-height:200px;">{{ message_text }}</textarea>
+  <p class="rv-muted" id="rv-copied" style="margin:8px 0 0;min-height:1.4em;"></p>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Where every review is</h2></div>
+  <div class="card-body" style="display:flex;flex-wrap:wrap;gap:8px;">
+    <a href="{% url 'reviews:hr_cycle_board' cycle.pk %}" class="btn {% if not wanted %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All ({{ total }})</a>
+    {% for value, label, count in status_counts %}{% if count %}
+    <a href="?status={{ value }}" class="btn {% if wanted == value %}btn-primary{% else %}btn-outline{% endif %} btn-sm">{{ label }} ({{ count }})</a>
+    {% endif %}{% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    {% if rows %}
+    <div class="rv-scroll"><table>
+      <thead><tr><th>Employee</th><th>Status</th><th>Waiting on</th><th>Days</th><th>Supervisor</th><th>PI</th><th></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.review.employee_name }}</td>
+          <td>{{ row.review.get_status_display }}{% if row.overdue %} <span class="badge badge-declined">overdue</span>{% endif %}</td>
+          <td>{% if row.who %}{{ row.who }}<br><span class="rv-muted">{{ row.address }}</span>{% else %}—{% endif %}</td>
+          <td>{{ row.days }}</td>
+          <td>{{ row.review.supervisor_email|default:"—" }}</td>
+          <td>{{ row.review.pi_email|default:"—" }}</td>
+          <td><a href="{% url 'reviews:hr_review' row.review.pk %}" class="btn btn-outline btn-sm">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">{% if total %}No reviews match.{% else %}Nobody has started yet.{% endif %}</div>
+    {% endif %}
+  </div>
+</div>
+
+{% if not wanted %}
+<div class="card">
+  <div class="card-header"><h2>Not started yet ({{ not_started|length }})</h2></div>
+  <div class="card-body">
+    {% if not_started %}
+    <p class="rv-muted">These people have not opened the link and started. To remind them, copy their addresses into the To or Bcc box of an Outlook email and send the link again.</p>
+    {% if not_started_emails %}
+    <textarea id="rv-emails" class="rv-textarea" readonly style="min-height:64px;">{{ not_started_emails }}</textarea>
+    <div class="rv-actions" style="margin-top:8px;"><button type="button" class="rv-btn" data-copy="rv-emails">Copy their email addresses</button></div>
+    {% endif %}
+    <div class="rv-scroll" style="margin-top:12px;"><table>
+      <thead><tr><th>Name</th><th>Email</th></tr></thead>
+      <tbody>{% for p in not_started %}<tr><td>{{ p.get_full_name|default:p.username }}</td><td>{{ p.email|default:"no email on file" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">Everyone has started.</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var box = document.getElementById(button.getAttribute('data-copy'));
+      var note = document.getElementById('rv-copied');
+      function done(ok) { if (note) { note.textContent = ok ? 'Copied. Now paste it into your Outlook email.' : 'Could not copy automatically. The text is selected: press Ctrl+C.'; } }
+      box.select();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(box.value).then(function () { done(true); }, function () { done(false); });
+      } else {
+        try { done(document.execCommand('copy')); } catch (e) { done(false); }
+      }
+    });
+  });
+</script>
+{% endblock %}

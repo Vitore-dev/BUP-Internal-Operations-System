@@ -1,0 +1,10 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Thank you{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>{{ heading }}</h1>
+  <div class="rv-card"><p>{{ text }}</p><p class="rv-muted">You can close this page.</p></div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Link not available{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <div class="page-title">This link is not available</div>
+  <div class="rv-card">
+    <p>The link may have been copied incompletely. Please open it again from the original email.</p>
+    <p class="rv-muted">If it still does not work, please contact BUP Human Resources.</p>
+  </div>
+</div>
+{% endblock %}

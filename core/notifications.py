@@ -18,9 +18,28 @@ logger = logging.getLogger('core.notifications')
 # event name prefix -> the module that builds those emails
 EMAIL_BUILDERS = {
     'study_bond_': 'employee_services.study_bond_emails',
-    'review_': 'reviews.emails',
+    # tried in order, so it works whichever version of the review code is installed
+    'review_': ('employee_services.reviews.emails', 'reviews.emails'),
     'onboarding_': 'onboarding.emails',
 }
+
+
+def _load_builder(modules):
+    """Import the first of these modules that exists. A module that exists but is broken still raises."""
+    import importlib
+    if isinstance(modules, str):
+        modules = (modules,)
+    missing = None
+    for name in modules:
+        try:
+            return importlib.import_module(name)
+        except ModuleNotFoundError as error:
+            # Only skip when it is THIS module (or its parent package) that is missing, not something it imports.
+            if error.name and (name == error.name or name.startswith(error.name + '.')):
+                missing = error
+                continue
+            raise
+    raise missing
 
 
 def notify(event, recipient, context=None):
@@ -35,8 +54,7 @@ def notify(event, recipient, context=None):
         # that kind of event happens, so core never depends on an app that is not installed.
         for prefix, module in EMAIL_BUILDERS.items():
             if event.startswith(prefix):
-                import importlib
-                specs = importlib.import_module(module).emails_for(event, recipient, context)
+                specs = _load_builder(module).emails_for(event, recipient, context)
                 break
 
         results = []
@@ -48,4 +66,3 @@ def notify(event, recipient, context=None):
     except Exception:
         logger.exception("notify failed for event %s (the workflow step itself is unaffected)", event)
         return []
-

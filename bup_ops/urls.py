@@ -17,20 +17,24 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from django.urls import path, include
+from core.admin_home import admin_home
 from django.conf import settings
 from django.conf.urls.static import static
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('signin/', include('accounts.signin_urls')),
     path('accounts/', include('azure_auth.urls')),
     path('accounts/', include('accounts.urls', namespace='accounts')),
     path('hr/', include('hr.urls', namespace='hr')),
     path('', include('core.urls')),
+    path('admin-home/', admin_home, name='admin_home'),
     path('finance/', include('finance.urls', namespace='finance')),
     path('dashboard/', include('dashboard.urls', namespace='dashboard')),
     path('director/', include('director.dashboard_urls', namespace='director')),
     path('employee-services/', include('employee_services.urls', namespace='employee_services')),
+    path('reviews/', include('employee_services.reviews.urls', namespace='reviews')),
     path('onboarding/', include('onboarding.urls', namespace='onboarding')),
     
 ]

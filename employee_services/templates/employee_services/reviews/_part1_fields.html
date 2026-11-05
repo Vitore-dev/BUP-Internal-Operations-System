@@ -1,0 +1,25 @@
+<div class="rv">
+  <h2>Employee Details</h2>
+  <div class="rv-grid">
+    <div><label class="rv-label" for="f_name">Employee Name</label><input class="rv-input" id="f_name" value="{{ review.employee_name }}" disabled></div>
+    <div><label class="rv-label" for="f_department">Department</label><input class="rv-input" id="f_department" name="department" value="{{ review.department }}"></div>
+    <div><label class="rv-label" for="f_job">Job Title</label><input class="rv-input" id="f_job" name="job_title" value="{{ review.job_title }}"></div>
+    <div><label class="rv-label" for="f_date">Date of Mid-Year Review</label><input class="rv-input" id="f_date" type="date" name="review_date" value="{{ review.review_date|date:'Y-m-d' }}"></div>
+    <div><label class="rv-label" for="f_sname">Your supervisor's name</label><input class="rv-input" id="f_sname" name="supervisor_name" value="{{ review.supervisor_name }}"></div>
+    <div><label class="rv-label" for="f_sjob">Your supervisor's job title</label><input class="rv-input" id="f_sjob" name="supervisor_job_title" value="{{ review.supervisor_job_title }}"></div>
+  </div>
+  <label class="rv-label" for="f_semail">Your supervisor's email</label>
+  <input class="rv-input" id="f_semail" type="email" name="supervisor_email" value="{{ review.supervisor_email }}" placeholder="name@example.org">
+  <p class="rv-muted">When you press <b>Send to supervisor</b>, they are emailed a link to complete Part II with you. Check the address is right.</p>
+
+  <h2 style="margin-top:22px;">Part I: your objectives</h2>
+  <p class="rv-muted">List clear objectives (see the <a href="{% url 'reviews:guidelines' %}" target="_blank" rel="noopener">guidelines</a> on SMART objectives) and the progress you have made so far, with any specific examples, concerns or challenges.</p>
+  {% for o in objectives %}
+  <div class="rv-card" style="margin-bottom:10px;">
+    <label class="rv-label" for="obj_{{ o.position }}" style="margin-top:0;">{{ o.position }}. Objective</label>
+    <textarea class="rv-textarea" id="obj_{{ o.position }}" name="objective_{{ o.position }}">{{ o.objective }}</textarea>
+    <label class="rv-label" for="prog_{{ o.position }}">Progress so far</label>
+    <textarea class="rv-textarea" id="prog_{{ o.position }}" name="progress_{{ o.position }}">{{ o.progress }}</textarea>
+  </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,66 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Review for {{ review.employee_name }}{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>{{ review.cycle.name }}: {{ review.employee_name }}</h1>
+  <p class="lead">Hello {{ review.supervisor_name }}. You do not need to sign in: this link is for you.</p>
+
+  {% if mode == 'edit' %}
+    {% if review.return_note %}<div class="rv-note"><b>{% if review.return_from == 'EMPLOYEE' %}{{ review.employee_name }} asked for a change:{% else %}Note from HR:{% endif %}</b><br>{{ review.return_note|linebreaksbr }}</div>{% endif %}
+    <div class="rv-card">{% include 'employee_services/reviews/_form_readonly.html' with only_part1=True %}</div>
+    <form method="POST" class="rv-card">
+      {% csrf_token %}
+      {% include 'employee_services/reviews/_part2_fields.html' %}
+      <div class="rv-actions">
+        <button type="submit" name="action" value="save" class="rv-btn">Save draft</button>
+        <button type="submit" name="action" value="complete" class="rv-btn rv-btn-primary">Part II is finished: send for signing</button>
+      </div>
+      <p class="rv-muted">Finishing locks the form and asks {{ review.employee_name }} to read and sign it.</p>
+      <h3>Or send it back to {{ review.employee_name }}</h3>
+      <label class="rv-label" for="note">What needs to change in Part I?</label>
+      <textarea class="rv-textarea" id="note" name="note"></textarea>
+      <div class="rv-actions"><button type="submit" name="action" value="send_back" class="rv-btn">Send back to the employee</button></div>
+    </form>
+
+  {% elif mode == 'sign' %}
+    <div class="rv-note">{{ review.employee_name }} has read and signed this review. Please read it, then sign.</div>
+    <div class="rv-card">{% include 'employee_services/reviews/_form_readonly.html' %}</div>
+    <div class="rv-card">
+      <h2>Sign</h2>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="sign_preview">
+        <label class="rv-label" for="typed_name">Type your full name to sign</label>
+        <input class="rv-input" id="typed_name" name="typed_name" autocomplete="name">
+        <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Review and sign</button></div>
+      </form>
+    </div>
+
+  {% elif mode == 'invite_pi' %}
+    <div class="rv-note">You have signed. The last step is to invite the PI, who will read the review and sign it.</div>
+    <form method="POST" class="rv-card">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="invite_pi">
+      <h2>Invite the PI</h2>
+      <label class="rv-label" for="pi_name">The PI's name</label>
+      <input class="rv-input" id="pi_name" name="pi_name" value="{{ review.pi_name }}">
+      <label class="rv-label" for="pi_email">The PI's email</label>
+      <input class="rv-input" id="pi_email" type="email" name="pi_email" value="{{ review.pi_email }}" placeholder="name@example.org">
+      <p class="rv-muted">On the next page you will be asked to confirm the address before anything is sent.</p>
+      <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Continue</button></div>
+    </form>
+    <div class="rv-card">{% include 'employee_services/reviews/_form_readonly.html' %}</div>
+
+  {% else %}
+    <div class="rv-note">
+      {% if review.status == 'WITH_EMPLOYEE' %}This review is with {{ review.employee_name }} at the moment. You will be emailed when it is back with you.
+      {% elif review.status == 'AWAITING_EMPLOYEE_SIGN' %}Part II is finished. It is waiting for {{ review.employee_name }} to read and sign. You will be emailed when it is your turn.
+      {% elif review.status == 'AWAITING_PI_SIGN' %}You have signed and the PI ({{ review.pi_name }}) has been invited. You will be emailed the signed copy when it is complete.
+      {% else %}Nothing is needed from you right now.{% endif %}
+    </div>
+    <div class="rv-card">{% include 'employee_services/reviews/_form_readonly.html' %}</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+<div class="rv">
+  <h2>Part II: your evaluation</h2>
+  <p class="rv-muted">Complete this with the employee at the review meeting. See the <a href="{% url 'reviews:guidelines' %}" target="_blank" rel="noopener">guidelines</a> for what each competency means.</p>
+
+  <h3>Competencies</h3>
+  {% for c in competencies %}
+  <div class="rv-card" style="margin-bottom:10px;">
+    <label class="rv-label" for="comp_{{ c.key }}" style="margin-top:0;">{{ c.label }}</label>
+    {% if c.help_lines %}<ul class="rv-muted" style="margin:0 0 8px 18px;padding:0;">{% for line in c.help_lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+    <textarea class="rv-textarea" id="comp_{{ c.key }}" name="competency_{{ c.key }}" placeholder="Has this competency been observed so far? Areas of improvement?">{{ c.comment }}</textarea>
+  </div>
+  {% endfor %}
+
+  <h3>Overall Progress Evaluation</h3>
+  {% for key, label, text in ratings %}
+  <label class="rv-rating {% if review.overall_rating == key %}rv-chosen{% endif %}"><input type="radio" name="overall_rating" value="{{ key }}" {% if review.overall_rating == key %}checked{% endif %}><b>{{ label }}</b> {{ text }}</label>
+  {% endfor %}
+
+  <label class="rv-label" for="dev_needs">Performance Development Needs</label>
+  <textarea class="rv-textarea" id="dev_needs" name="development_needs">{{ review.development_needs }}</textarea>
+  <label class="rv-label" for="gen_comments">General Comments</label>
+  <textarea class="rv-textarea" id="gen_comments" name="general_comments">{{ review.general_comments }}</textarea>
+</div>

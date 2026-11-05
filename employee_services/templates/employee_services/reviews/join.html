@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ cycle.name }}{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <div class="page-title">{{ cycle.name }}</div>
+  <div class="rv-card">
+    {% if cycle.is_open %}
+    <p>You have not started your review yet. It has two parts: you fill in Part I (your objectives and progress), then your supervisor completes Part II with you.</p>
+    {% if cycle.deadline %}<p class="rv-muted">Please finish by {{ cycle.deadline|date:"d F Y" }}.</p>{% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Start my review</button></div>
+    </form>
+    {% else %}
+    <p>This round is closed, so new reviews can no longer be started from this link.</p>
+    <p class="rv-muted">If you still need to do your review, please contact BUP Human Resources.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

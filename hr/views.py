@@ -84,11 +84,12 @@ def confirmation_letter_create(request):
         annual_salary = request.POST.get('annual_salary', '')
         plot_number = request.POST.get('plot_number', '')
         ward = request.POST.get('ward', '')
+        village = request.POST.get('village', '').strip()
         po_box = request.POST.get('po_box', '')
         postal_city = request.POST.get('postal_city', 'Gaborone')
         purpose = request.POST.get('purpose', '')
 
-        if not all([employee_id, salutation, job_title]):
+        if not all([employee_id, salutation, job_title, village]):
             messages.error(request, 'Please fill in all required fields.')
         else:
             employee = get_object_or_404(CustomUser, id=employee_id)
@@ -100,6 +101,7 @@ def confirmation_letter_create(request):
                 annual_salary=annual_salary if annual_salary else None,
                 plot_number=plot_number,
                 ward=ward,
+                village = village,
                 po_box=po_box,
                 postal_city=postal_city,
                 purpose=purpose,
@@ -335,12 +337,13 @@ def letter_request_create(request):
         job_title = request.POST.get('job_title', '').strip()
         plot_number = request.POST.get('plot_number', '')
         ward = request.POST.get('ward', '')
+        village = request.POST.get('village', '').strip()
         po_box = request.POST.get('po_box', '')
         postal_city = request.POST.get('postal_city', 'Gaborone')
         purpose = request.POST.get('purpose', '')
 
-        if not all([salutation, job_title]):
-            messages.error(request, 'Salutation and job title are required.')
+        if not all([salutation, job_title, village]):
+              messages.error(request, 'Salutation, job title and village / town are required.')
         else:
             from .models import LetterRequest
             LetterRequest.objects.create(
@@ -350,6 +353,7 @@ def letter_request_create(request):
                 job_title=job_title,
                 plot_number=plot_number,
                 ward=ward,
+                village=village,
                 po_box=po_box,
                 postal_city=postal_city,
                 purpose=purpose,
@@ -422,6 +426,7 @@ def letter_request_complete(request, pk):
             annual_salary=annual_salary if annual_salary else None,
             plot_number=letter_req.plot_number,
             ward=letter_req.ward,
+            village=letter_req.village,
             po_box=letter_req.po_box,
             postal_city=letter_req.postal_city,
             purpose=letter_req.purpose,

@@ -78,3 +78,5 @@ class ApprovalTokenAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+from .reviews import admin as _review_admin  # noqa: F401

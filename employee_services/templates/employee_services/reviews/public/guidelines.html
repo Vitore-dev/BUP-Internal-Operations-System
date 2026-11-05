@@ -1,0 +1,93 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Mid-Year Review guidelines{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>BUP Mid-Year Review Guidelines</h1>
+
+  <div class="rv-card">
+    <h2>Purpose</h2>
+    <ul>
+      <li>Provide ongoing direction and support necessary to ensure annual goals are achieved.</li>
+      <li>Engage and encourage employee.</li>
+      <li>Assess progress against established goals and ensure continued alignment with overall organizational goals.</li>
+      <li>Determine if additional measurement, resources, support are needed.</li>
+      <li>Avoid surprises at end of year performance review.</li>
+    </ul>
+  </div>
+
+  <div class="rv-card">
+    <h2>Step One: Schedule the Mid-Year Review</h2>
+    <ul>
+      <li>At least one week prior to the date set for the Mid-Year Review, the Supervisor should notify the Staff Member of the meeting.</li>
+      <li>Explain that the purpose of the Mid-Year Review session is to review performance expectations and/or job responsibilities, talk about "how things have been going" and identify any steps that can be taken to facilitate performance.</li>
+    </ul>
+    <h2>Step Two: Prepare for the Mid-Year Review</h2>
+    <ul>
+      <li>Review performance expectations and/or job responsibilities.</li>
+      <li>Examine notes or other information on performance results or issues.</li>
+      <li>Make a preliminary determination of progress towards objectives or if performance is meeting expectations.</li>
+      <li>The Supervisor should consider how his/her own behavior may facilitate or impede progress.</li>
+    </ul>
+    <h2>Step Three: Conduct the Mid-Year Review Meeting</h2>
+    <ul>
+      <li>Confirm the Staff Member's understanding of the purpose of the Mid-Year Review.</li>
+      <li>Ask the Staff Member for a verbal self-assessment of progress towards achieving the performance plan. The Supervisor should add his/her perspective, sharing observations.</li>
+      <li>Reinforce (positively) favorable performance and accomplishments.</li>
+      <li>Discuss cause and solutions to performance issues/problems. The Supervisor should ask how he/she can help the Staff Member succeed.</li>
+      <li>Discuss whether changes justify restatement of performance expectations or job responsibilities. Document changes, including initials and dates by the Supervisor and Staff Member as appropriate.</li>
+      <li>Summarize conclusions about: progress; favorable results; performance issues/problems; solutions; agreements and commitments.</li>
+    </ul>
+    <h2>Step Four: Follow Up Items</h2>
+    <ul>
+      <li>Follow through on agreements and commitments.</li>
+      <li>Schedule follow up discussions as appropriate.</li>
+    </ul>
+  </div>
+
+  <div class="rv-card">
+    <h2>Supervisors</h2>
+    <ul>
+      <li>Review the employee's job description.</li>
+      <li>Review performance standards that have been discussed and agreed upon.</li>
+      <li>Review employee goals, if appropriate.</li>
+      <li>Review documentation from the performance period.</li>
+      <li>Determine areas of excellence and note specific examples to share.</li>
+      <li>Determine areas for improvement and develop specific suggestions to discuss.</li>
+      <li>Reflect on the training and growth needs of your employee.</li>
+      <li>Develop a list of suggested activities.</li>
+      <li>Evaluate performance for the period being appraised and assign ratings.</li>
+      <li>Develop a list of questions to engage your employee in the discussion, for example: What do you enjoy the most about your job? The least? How can I help you optimize your performance? Is there anything that gets in the way of your performance? What would you like to learn?</li>
+      <li>Give your employee advance, personal notice of the meeting.</li>
+      <li>Encourage your employee to do a self-evaluation prior to the meeting.</li>
+      <li>Schedule ample time for the discussion.</li>
+      <li>Plan to minimize interruptions.</li>
+      <li>Select a setting that will put your employee at ease.</li>
+    </ul>
+    <h2>Employees</h2>
+    <ul>
+      <li>Review your job description.</li>
+      <li>Review your goals, if appropriate.</li>
+      <li>Review documentation from the performance period (including customer comments, notes, letters of commendation, etc.).</li>
+      <li>Review your previous performance evaluation. Where have you made improvements? What have been your major achievements? Where could you continue to improve? Identify areas of excellence and note examples to discuss.</li>
+      <li>Identify areas for improvement and develop specific suggestions to discuss with your supervisor.</li>
+      <li>Reflect on your training and growth needs.</li>
+      <li>Develop a list of suggested activities. Ask yourself, "In the coming year: What would I like to learn? How could my supervisor help me be more successful? What resources do I need to do my job better? What responsibilities would I like to take on?"</li>
+    </ul>
+  </div>
+
+  <div class="rv-card">
+    <h2>Objectives</h2>
+    <p>Remember when creating and evaluating performance objectives, they should be <b>SMART</b>: <b>S</b>pecific, <b>M</b>easurable, <b>A</b>chievable, <b>R</b>elevant, <b>T</b>ime-bound.</p>
+  </div>
+
+  <div class="rv-card">
+    <h2>Competencies</h2>
+    {% for key, label, lines in competencies %}
+    <h3>{{ label }}</h3>
+    {% if lines %}<ul>{% for line in lines %}<li>{{ line }}</li>{% endfor %}</ul>{% else %}<p class="rv-muted">The form scores this competency, but the guidelines do not describe it.</p>{% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

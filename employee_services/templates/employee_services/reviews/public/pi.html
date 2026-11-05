@@ -1,0 +1,38 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Review for {{ review.employee_name }}{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>{{ review.cycle.name }}: {{ review.employee_name }}</h1>
+  <p class="lead">Hello {{ review.pi_name }}. You do not need to sign in: this link is for you.</p>
+
+  {% if mode == 'sign' %}
+    <div class="rv-note">{{ review.employee_name }} and {{ review.supervisor_name }} have signed this review. Please read it, then sign.</div>
+    <div class="rv-card">{% include 'employee_services/reviews/_form_readonly.html' %}</div>
+    <div class="rv-card">
+      <h2>Sign</h2>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="sign_preview">
+        <label class="rv-label" for="typed_name">Type your full name to sign</label>
+        <input class="rv-input" id="typed_name" name="typed_name" autocomplete="name">
+        <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Review and sign</button></div>
+      </form>
+    </div>
+    <div class="rv-card">
+      <h2>Not able to sign?</h2>
+      <p class="rv-muted">If you cannot sign, tell HR why. HR and the supervisor are told, and nothing is signed.</p>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="decline">
+        <label class="rv-label" for="reason">Why are you not signing?</label>
+        <textarea class="rv-textarea" id="reason" name="reason"></textarea>
+        <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-danger">I am not signing this review</button></div>
+      </form>
+    </div>
+  {% else %}
+    <div class="rv-note">This review is not waiting for your signature right now.</div>
+  {% endif %}
+</div>
+{% endblock %}

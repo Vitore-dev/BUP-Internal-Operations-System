@@ -31,6 +31,7 @@ class LetterRequest(models.Model):
     job_title = models.CharField(max_length=200)
     plot_number = models.CharField(max_length=100, blank=True)
     ward = models.CharField(max_length=100, blank=True)
+    village = models.CharField(max_length=100, blank=True, default='Tlokweng', help_text="Village / town, e.g. Tlokweng")
     po_box = models.CharField(max_length=100, blank=True)
     postal_city = models.CharField(max_length=100, blank=True, default='Gaborone')
     purpose = models.CharField(max_length=200, blank=True)
@@ -170,6 +171,7 @@ class ConfirmationLetter(models.Model):
     # Physical address
     plot_number = models.CharField(max_length=100, blank=True, help_text="e.g. 1234")
     ward = models.CharField(max_length=100, blank=True, help_text="e.g. Tlokweng")
+    village = models.CharField(max_length=100, blank=True, default='Tlokweng', help_text="Village / town, e.g. Tlokweng")
 
     # Postal address
     po_box = models.CharField(max_length=100, blank=True, help_text="e.g. PO Box 1234")

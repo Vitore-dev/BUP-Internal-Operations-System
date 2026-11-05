@@ -1,0 +1,13 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Link not available{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>This link is not available</h1>
+  <div class="rv-card">
+    <p>It may have been replaced by a newer link, it may have expired, or the review may be finished.</p>
+    <p class="rv-muted">If you still need to act on this review, please contact BUP Human Resources and ask for a new link.</p>
+  </div>
+</div>
+{% endblock %}

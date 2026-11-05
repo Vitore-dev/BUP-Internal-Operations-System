@@ -16,7 +16,7 @@
       <tr><td style="font-weight:600;">National ID</td><td>{{ letter_req.employee_id_number|default:"Not provided" }}</td></tr>
       <tr><td style="font-weight:600;">Job Title</td><td>{{ letter_req.job_title }}</td></tr>
       <tr><td style="font-weight:600;">Purpose</td><td>{{ letter_req.purpose|default:"Not specified" }}</td></tr>
-      <tr><td style="font-weight:600;">Physical Address</td><td>Plot {{ letter_req.plot_number }}, {{ letter_req.ward }} Ward</td></tr>
+      <tr><td style="font-weight:600;">Physical Address</td><td>Plot {{ letter_req.plot_number }}, {{ letter_req.ward }} Ward<br>{{ letter_req.village|default:"(village / town not provided)" }}</td></tr>
       <tr><td style="font-weight:600;">Postal Address</td><td>{{ letter_req.po_box }}, {{ letter_req.postal_city }}</td></tr>
       <tr><td style="font-weight:600;">Requested On</td><td>{{ letter_req.requested_at|date:"d M Y" }}</td></tr>
     </table>

@@ -279,3 +279,7 @@ class ApprovalToken(models.Model):
 
     def __str__(self):
         return f"Approval link #{self.pk} for application {self.application_id}"
+
+
+from .reviews.models import *  # noqa: F401,F403  (Mid-Year Review tables)
+

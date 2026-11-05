@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}My Reviews{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="page-title">My reviews</div>
+<div class="card">
+  <div class="card-body">
+    {% if reviews %}
+    <table>
+      <thead><tr><th>Review</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for r in reviews %}
+        <tr>
+          <td>{{ r.cycle.name }}</td>
+          <td>{{ r.get_status_display }}</td>
+          <td><a href="{% url 'reviews:employee_review' r.pk %}" class="btn btn-primary btn-sm">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">You have not started a review yet. Open the link HR emailed you to start.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

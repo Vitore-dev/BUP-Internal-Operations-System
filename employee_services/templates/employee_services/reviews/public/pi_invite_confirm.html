@@ -1,0 +1,26 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Confirm the PI's address{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>Is this the right address?</h1>
+  <p class="lead">Nothing has been sent yet. The PI will receive a private link to this review at the address below.</p>
+  <div class="rv-card">
+    <p class="rv-muted" style="margin:0;">The PI</p>
+    <p style="font-size:20px;font-weight:700;margin:2px 0 10px;">{{ pi_name }}</p>
+    <p class="rv-muted" style="margin:0;">Email address</p>
+    <p style="font-size:22px;font-weight:700;margin:2px 0 10px;word-break:break-all;">{{ pi_email }}</p>
+    {% if notice %}<div class="rv-note">{{ notice }}</div>{% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="pi_name" value="{{ pi_name }}">
+      <input type="hidden" name="pi_email" value="{{ pi_email }}">
+      <div class="rv-actions">
+        <button type="submit" name="action" value="invite_pi_confirm" class="rv-btn rv-btn-primary">Yes, send it to this address</button>
+        <a href="{% url 'reviews:link' token %}" class="rv-btn">No, change it</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

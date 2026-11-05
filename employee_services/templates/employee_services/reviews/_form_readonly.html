@@ -1,0 +1,48 @@
+{# The whole form, read-only. Pass only_part1=True to leave out Part II (used while the supervisor is still writing it). #}
+<div class="rv">
+  <h2>Employee Details</h2>
+  <div class="rv-scroll"><table class="rv-table">
+    <tr><td class="rv-key">Employee Name</td><td>{{ review.employee_name }}</td></tr>
+    <tr><td class="rv-key">Department</td><td>{{ review.department|default:"—" }}</td></tr>
+    <tr><td class="rv-key">Job Title</td><td>{{ review.job_title|default:"—" }}</td></tr>
+    <tr><td class="rv-key">Date of Mid-Year Review</td><td>{% if review.review_date %}{{ review.review_date|date:"d F Y" }}{% else %}—{% endif %}</td></tr>
+    <tr><td class="rv-key">Supervisor's Name and Job Title</td><td>{{ review.supervisor_name|default:"—" }}{% if review.supervisor_job_title %}, {{ review.supervisor_job_title }}{% endif %}</td></tr>
+  </table></div>
+
+  <h2 style="margin-top:22px;">Part I: the employee's objectives</h2>
+  <div class="rv-scroll"><table class="rv-table">
+    <thead><tr><th>A. Objective</th><th>B. What progress has been made so far?</th></tr></thead>
+    <tbody>
+      {% for o in objectives %}{% if o.objective or o.progress %}
+      <tr><td>{{ o.position }}. {{ o.objective|linebreaksbr }}</td><td>{{ o.progress|linebreaksbr }}</td></tr>
+      {% endif %}{% endfor %}
+    </tbody>
+  </table></div>
+
+  {% if not only_part1 %}
+  <h2 style="margin-top:22px;">Part II: the supervisor's evaluation</h2>
+  <div class="rv-scroll"><table class="rv-table">
+    <thead><tr><th>Competency</th><th>Observed so far? Areas of improvement?</th></tr></thead>
+    <tbody>{% for c in competencies %}<tr><td class="rv-key">{{ c.label }}</td><td>{{ c.comment|linebreaksbr }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h3>Overall Progress Evaluation</h3>
+  {% for key, label, text in ratings %}
+  <div class="rv-rating {% if review.overall_rating == key %}rv-chosen{% endif %}"><span class="rv-mark">{% if review.overall_rating == key %}&#10003;{% endif %}</span><b>{{ label }}</b> {{ text }}</div>
+  {% endfor %}
+
+  <h3>Performance Development Needs</h3>
+  <p>{{ review.development_needs|default:"—"|linebreaksbr }}</p>
+  <h3>General Comments</h3>
+  <p>{{ review.general_comments|default:"—"|linebreaksbr }}</p>
+  {% if review.employee_comment %}<h3>Employee's Comment</h3><p>{{ review.employee_comment|linebreaksbr }}</p>{% endif %}
+
+  <h3>Signatures</h3>
+  <p class="rv-muted">{{ signature_statement }}</p>
+  {% for s in signatures %}
+  <div class="rv-sig"><b>{{ s.get_role_display }} signature:</b> signed electronically by <b>{{ s.typed_name }}</b>{% if s.email %} ({{ s.email }}){% endif %}<br><span class="rv-muted">{{ s.signed_at|date:"d F Y, H:i" }}</span></div>
+  {% empty %}
+  <p class="rv-muted">Nobody has signed yet.</p>
+  {% endfor %}
+  {% endif %}
+</div>

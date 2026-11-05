@@ -6,10 +6,18 @@
   .fh-signout { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 12px; padding: 0 16px; box-sizing: border-box; border: 1px solid rgba(255,255,255,.45); border-radius: 10px; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
   .fh-signout:hover { background: rgba(255,255,255,.1); color: #fff; }
   .fh-signout svg { width: 18px; height: 18px; flex: none; }
+  .fh-review-note { display: block; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #C9A84C; border-radius: 10px; background: rgba(201,168,76,.18); color: #fff; text-decoration: none; font-size: 14px; line-height: 1.4; }
+  .fh-review-note:hover { background: rgba(201,168,76,.3); color: #fff; }
+  .fh-review-note b { display: block; font-size: 15px; color: #E2C46D; }
 </style>
 {% url 'azure_auth:logout' as azure_logout %}
 {% url 'logout' as plain_logout %}
+{% load review_tags %}
+{% open_reviews request.user as pending_reviews %}
 <div class="fh-side-foot">
+  {% for r in pending_reviews %}
+  <a class="fh-review-note" href="{% url 'reviews:employee_review' r.pk %}"><b>Your review needs you</b>{{ r.cycle.name }}: open it</a>
+  {% endfor %}
   <div class="fh-who">
     <div class="name">{{ request.user.get_full_name|default:request.user.username }}</div>
     {% if request.user.role %}<div class="role">{{ request.user.get_role_display }}</div>{% endif %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Confirm your signature{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <div class="page-title">Please confirm your signature</div>
+  <div class="rv-note">Nothing is signed yet. Check below, then confirm.</div>
+  <div class="rv-card">
+    <p>You are signing <b>{{ review.cycle.name }}</b> as <b>{{ typed_name }}</b>.</p>
+    <p class="rv-muted">{{ signature_statement }}</p>
+    {% if comment %}<p><b>Your comment:</b><br>{{ comment|linebreaksbr }}</p>{% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="typed_name" value="{{ typed_name }}">
+      <input type="hidden" name="comment" value="{{ comment }}">
+      <div class="rv-actions">
+        <button type="submit" name="action" value="sign_confirm" class="rv-btn rv-btn-primary">Yes, sign this review</button>
+        <a href="{% url 'reviews:employee_review' review.pk %}" class="rv-btn">Go back</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Review{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+  <div class="page-title" style="margin:0;">{{ review.employee_name }}: {{ review.cycle.name }}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{% url 'reviews:hr_cycle_board' review.cycle.pk %}" class="btn btn-outline btn-sm">Back to the board</a>
+    <a href="{% url 'reviews:hr_review_pdf' review.pk %}" class="btn btn-gold btn-sm">Download PDF</a>
+  </div>
+</div>
+<div class="page-sub"><span class="rv-pill">{{ review.get_status_display }}</span></div>
+
+<div class="card">
+  <div class="card-header"><h2>Where it is</h2></div>
+  <div class="card-body rv">
+    {% if who %}<p><b>Waiting on:</b> {{ who }} <span class="rv-muted">({{ address }})</span>, for {{ days }} day{{ days|pluralize }}.</p>{% else %}<p>Nobody needs to act on this review.</p>{% endif %}
+    {% if review.return_note %}<p><b>Last note ({{ review.return_from|lower }}):</b> {{ review.return_note }}</p>{% endif %}
+    <div class="rv-actions" style="margin-top:8px;">
+      {% if review.status == 'WITH_EMPLOYEE' or review.status == 'AWAITING_EMPLOYEE_SIGN' %}
+      <form method="POST" action="{% url 'reviews:hr_review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="resend_employee"><button class="rv-btn" type="submit">Remind the employee by email</button></form>
+      {% endif %}
+      {% if review.status == 'WITH_SUPERVISOR' or review.status == 'AWAITING_SUPERVISOR_SIGN' or review.status == 'AWAITING_PI_INVITE' %}
+      <form method="POST" action="{% url 'reviews:hr_review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="resend_supervisor"><button class="rv-btn" type="submit">Send the supervisor a new link</button></form>
+      {% endif %}
+      {% if review.status == 'AWAITING_PI_SIGN' %}
+      <form method="POST" action="{% url 'reviews:hr_review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="resend_pi"><button class="rv-btn" type="submit">Send the PI a new link</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>Fix an address</h2></div>
+  <div class="card-body rv">
+    <p class="rv-muted">Sent to the wrong person? Correct the address. The old link stops working at once, and if they are the one holding the review, the new person is emailed.</p>
+    <div class="rv-grid">
+      <form method="POST" action="{% url 'reviews:hr_review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="change_supervisor">
+        <h3>Supervisor</h3>
+        <label class="rv-label" for="sn">Name</label><input class="rv-input" id="sn" name="name" value="{{ review.supervisor_name }}">
+        <label class="rv-label" for="se">Email</label><input class="rv-input" id="se" type="email" name="email" value="{{ review.supervisor_email }}">
+        <div class="rv-actions"><button class="rv-btn" type="submit">Change supervisor</button></div>
+      </form>
+      <form method="POST" action="{% url 'reviews:hr_review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="change_pi">
+        <h3>PI</h3>
+        <label class="rv-label" for="pn">Name</label><input class="rv-input" id="pn" name="name" value="{{ review.pi_name }}">
+        <label class="rv-label" for="pe">Email</label><input class="rv-input" id="pe" type="email" name="email" value="{{ review.pi_email }}">
+        <div class="rv-actions"><button class="rv-btn" type="submit">Change PI</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if can_reopen or can_close %}
+<div class="card">
+  <div class="card-header"><h2>Reopen or close</h2></div>
+  <div class="card-body rv"><div class="rv-grid">
+    {% if can_reopen %}
+    <form method="POST" action="{% url 'reviews:hr_review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reopen">
+      <h3>Reopen for corrections</h3>
+      <p class="rv-muted">Sends it back to the supervisor and <b>clears every signature</b>, because the content may change.</p>
+      <label class="rv-label" for="ro">Why?</label><textarea class="rv-textarea" id="ro" name="note"></textarea>
+      <div class="rv-actions"><button class="rv-btn" type="submit">Reopen this review</button></div>
+    </form>
+    {% endif %}
+    {% if can_close %}
+    <form method="POST" action="{% url 'reviews:hr_review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="action" value="close">
+      <h3>Close without finishing</h3>
+      <p class="rv-muted">For a review that will not be completed. Every link stops working.</p>
+      <label class="rv-label" for="cl">Why?</label><textarea class="rv-textarea" id="cl" name="note"></textarea>
+      <div class="rv-actions"><button class="rv-btn rv-btn-danger" type="submit">Close this review</button></div>
+    </form>
+    {% endif %}
+  </div></div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header"><h2>History</h2></div>
+  <div class="card-body">
+    <div class="rv-scroll"><table>
+      <thead><tr><th>When</th><th>Who</th><th>What</th><th>Note</th></tr></thead>
+      <tbody>
+        {% for e in events %}
+        <tr><td>{{ e.at|date:"d M Y H:i" }}</td><td>{{ e.actor|default:"—" }}</td><td>{{ e.action }}</td><td>{{ e.note|linebreaksbr }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="card"><div class="card-body">{% include 'employee_services/reviews/_form_readonly.html' %}</div></div>
+{% endblock %}

@@ -17,6 +17,19 @@ BLACK = HexColor('#000000')
 GREY = HexColor('#666666')
 
 
+def _stamp_image(width_mm=38):
+    """The organisation stamp shown beside the addresses on confirmation letters.
+    Returns None (no stamp, no crash) if static/images/stamp.png is missing."""
+    path = os.path.join(settings.BASE_DIR, 'static', 'images', 'stamp.png')
+    if not os.path.exists(path):
+        return None
+    from reportlab.lib.utils import ImageReader
+    iw, ih = ImageReader(path).getSize()
+    img = Image(path, width=width_mm*mm, height=width_mm*mm*ih/iw)
+    img.hAlign = 'RIGHT'
+    return img
+
+
 def generate_confirmation_letter_pdf(letter, hr_profile, request):
     buffer = BytesIO()
 
@@ -141,32 +154,51 @@ def generate_confirmation_letter_pdf(letter, hr_profile, request):
     story.append(Paragraph(f"{pronoun} physical and postal addresses are:", normal))
     story.append(Spacer(1, 4*mm))
 
-    # Address table (two columns: physical | postal)
-    plot_text = f"Plot {letter.plot_number}," if letter.plot_number else "Plot ……,"
-    ward_text = f"{letter.ward} Ward" if letter.ward else "…… Ward"
-    po_text = letter.po_box if letter.po_box else "P O Box ……"
-    city_text = letter.postal_city or "Gaborone"
+    # Address table: physical | and | postal | stamp
+    from xml.sax.saxutils import escape
+    plot_text = f"Plot {escape(letter.plot_number)}," if letter.plot_number else "Plot ……,"
+    ward_text = f"{escape(letter.ward)} Ward" if letter.ward else "…… Ward"
+    village_text = escape((getattr(letter, 'village', '') or '').strip()) or "……"
+    po_text = escape(letter.po_box) if letter.po_box else "P O Box ……"
+    city_text = escape(letter.postal_city or "Gaborone")
 
+    stamp = _stamp_image()
     addr_data = [
         [
             Paragraph(f"{plot_text} {ward_text}", normal),
             Paragraph("and", normal),
             Paragraph(po_text, normal),
+            stamp or '',
         ],
         [
-            Paragraph("Tlokweng", normal),
+            Paragraph(village_text, normal),
             Paragraph("", normal),
             Paragraph(city_text, normal),
+            '',
         ],
     ]
-    addr_table = Table(addr_data, colWidths=[70*mm, 15*mm, 75*mm])
-    addr_table.setStyle(TableStyle([
+    if stamp:
+        col_widths = [73*mm, 12*mm, 45*mm, 40*mm]
+        # spare third row soaks up the stamp's height so the two address
+        # lines stay close together instead of being pushed apart
+        addr_data.append(['', '', '', ''])
+        row_heights = [None, None, max(stamp.drawHeight - 15*mm, 1*mm)]
+    else:
+        addr_data = [row[:3] for row in addr_data]
+        col_widths = [75*mm, 15*mm, 80*mm]
+        row_heights = None
+    addr_table = Table(addr_data, colWidths=col_widths, rowHeights=row_heights)
+    addr_style = [
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ('LEFTPADDING', (0, 0), (-1, -1), 0),
+        ('LEFTPADDING', (0, 0), (0, -1), 5*mm),   # keep the 5 mm indent the letter has always had
         ('RIGHTPADDING', (0, 0), (-1, -1), 0),
         ('TOPPADDING', (0, 0), (-1, -1), 2),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-    ]))
+    ]
+    if stamp:
+        addr_style += [('SPAN', (3, 0), (3, 2)), ('VALIGN', (3, 0), (3, 2), 'MIDDLE')]
+    addr_table.setStyle(TableStyle(addr_style))
     story.append(addr_table)
     story.append(Spacer(1, 6*mm))
 
@@ -466,4 +498,3 @@ def generate_study_bond_pdf(sb, request):
     doc.build(story, onFirstPage=draw_footer, onLaterPages=draw_footer)
     buffer.seek(0)
     return buffer
- 

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Confirm your supervisor's address{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <div class="page-title">Is this the right address?</div>
+  <div class="rv-note">Nothing has been sent yet. Your supervisor will receive a private link to your Part I at the address below.</div>
+  <div class="rv-card">
+    <p class="rv-muted" style="margin:0;">Your supervisor</p>
+    <p style="font-size:20px;font-weight:700;margin:2px 0 0;">{{ review.supervisor_name }}</p>
+    <p class="rv-muted" style="margin:0 0 10px;">{{ review.supervisor_job_title }}</p>
+    <p class="rv-muted" style="margin:0;">Email address</p>
+    <p style="font-size:22px;font-weight:700;margin:2px 0 10px;word-break:break-all;">{{ email }}</p>
+    {% if notice %}<div class="rv-note">{{ notice }}</div>{% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="confirmed_email" value="{{ email }}">
+      <div class="rv-actions">
+        <button type="submit" name="action" value="submit_confirm" class="rv-btn rv-btn-primary">Yes, send it to this address</button>
+        <a href="{% url 'reviews:employee_review' review.pk %}" class="rv-btn">No, change it</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

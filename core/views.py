@@ -24,7 +24,8 @@ def home_redirect(request):
         return redirect('/accounts/access-denied/?' + urlencode({'reason': reason}))
 
     role_url_map = {
-        'ADMIN': '/dashboard/admin/',
+        #'ADMIN': '/dashboard/admin/',
+        'ADMIN': '/admin-home/',
         'HR': '/hr/',
         'FINANCE': '/finance/',
         #'RECEPTION': '/dashboard/reception/',

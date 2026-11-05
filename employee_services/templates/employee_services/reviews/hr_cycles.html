@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Reviews{% endblock %}
+
+{% block content %}
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+  <div class="page-title" style="margin:0;">Reviews: rounds</div>
+  <a href="{% url 'reviews:hr_cycle_new' %}" class="btn btn-primary btn-sm">+ Start a new round</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    {% if cycles %}
+    <table>
+      <thead><tr><th>Round</th><th>Opened</th><th>Deadline</th><th>Started</th><th>Complete</th><th>Still open</th><th></th></tr></thead>
+      <tbody>
+        {% for row in cycles %}
+        <tr>
+          <td>{{ row.cycle.name }}</td>
+          <td>{{ row.cycle.created_at|date:"d M Y" }}</td>
+          <td>{% if row.cycle.deadline %}{{ row.cycle.deadline|date:"d M Y" }}{% else %}—{% endif %}</td>
+          <td>{{ row.total }}</td><td>{{ row.complete }}</td><td>{{ row.open }}</td>
+          <td><a href="{% url 'reviews:hr_cycle_board' row.cycle.pk %}" class="btn btn-outline btn-sm">Open board</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No rounds yet. Start one to get the link for the Mid-Year Review.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ review.cycle.name }}{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <div class="page-title">{{ review.cycle.name }}</div>
+  <p><span class="rv-pill">{{ review.get_status_display }}</span>
+    {% if review.cycle.deadline %}<span class="rv-muted">&nbsp; Please finish by {{ review.cycle.deadline|date:"d F Y" }}</span>{% endif %}
+    &nbsp; <a href="{% url 'reviews:guidelines' %}" target="_blank" rel="noopener">Guidelines</a></p>
+
+  {% if mode == 'edit' %}
+    {% if review.return_note %}<div class="rv-note"><b>Your {{ review.return_from|lower }} asked for a change:</b><br>{{ review.return_note|linebreaksbr }}</div>{% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      {% include 'employee_services/reviews/_part1_fields.html' %}
+      <div class="rv-actions">
+        <button type="submit" name="action" value="save" class="rv-btn">Save draft</button>
+        <button type="submit" name="action" value="submit" class="rv-btn rv-btn-primary">Send to supervisor</button>
+      </div>
+    </form>
+
+  {% elif mode == 'sign' %}
+    <div class="rv-note">Your supervisor has finished Part II and the form is locked. Please read it all. If you are happy, sign at the bottom. If you would like something changed, you can ask your supervisor.</div>
+    {% include 'employee_services/reviews/_form_readonly.html' %}
+    <div class="rv-card" style="margin-top:20px;">
+      <h2>Sign</h2>
+      <p class="rv-muted">{{ signature_statement }}</p>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="sign_preview">
+        <label class="rv-label" for="typed_name">Type your full name to sign</label>
+        <input class="rv-input" id="typed_name" name="typed_name" autocomplete="name">
+        <label class="rv-label" for="comment">Your comment (optional): add anything you want recorded, for example if you see something differently</label>
+        <textarea class="rv-textarea" id="comment" name="comment"></textarea>
+        <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Review and sign</button></div>
+      </form>
+    </div>
+    <div class="rv-card">
+      <h2>Ask for a change instead</h2>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="request_changes">
+        <label class="rv-label" for="note">What would you like changed?</label>
+        <textarea class="rv-textarea" id="note" name="note"></textarea>
+        <div class="rv-actions"><button type="submit" class="rv-btn">Send to my supervisor</button></div>
+      </form>
+    </div>
+
+  {% else %}
+    {% if review.status == 'WITH_SUPERVISOR' %}<div class="rv-note">This is with {{ review.supervisor_name }} to complete Part II. You will be emailed when it is ready for you to sign.</div>
+    {% elif review.status == 'AWAITING_SUPERVISOR_SIGN' %}<div class="rv-note">You have signed. It is waiting for {{ review.supervisor_name }} to sign.</div>
+    {% elif review.status == 'AWAITING_PI_INVITE' or review.status == 'AWAITING_PI_SIGN' %}<div class="rv-note">You and {{ review.supervisor_name }} have signed. It is waiting for the PI to sign. You will be emailed the signed copy when it is complete.</div>
+    {% elif review.status == 'COMPLETE' %}<div class="rv-note">This review is complete and signed by everyone. <a href="{% url 'reviews:employee_pdf' review.pk %}"><b>Download your signed copy</b></a>.</div>
+    {% elif review.status == 'PI_DECLINED' %}<div class="rv-note">The PI did not sign. HR has been told and will be in touch.</div>
+    {% elif review.status == 'CLOSED' %}<div class="rv-note">HR has closed this review. It no longer needs anything from you.</div>{% endif %}
+    {% include 'employee_services/reviews/_form_readonly.html' %}
+  {% endif %}
+</div>
+{% endblock %}

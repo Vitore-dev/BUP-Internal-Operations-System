@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Start a round{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="page-title">Start a new round</div>
+<div class="page-sub">You will get one link to email to everyone. Each person signs in with their BUP account and starts their own review.</div>
+<form method="POST" class="rv">
+  {% csrf_token %}
+  <div class="rv-card">
+    <label class="rv-label" for="name" style="margin-top:0;">Name of the round</label>
+    <input class="rv-input" id="name" name="name" value="{{ default_name }}">
+    <div class="rv-grid">
+      <div><label class="rv-label" for="kind">Type</label>
+        <select class="rv-input" id="kind" name="kind"><option value="MID_YEAR">Mid-Year Review</option><option value="END_YEAR">End-of-Year Review</option></select></div>
+      <div><label class="rv-label" for="deadline">Deadline (optional)</label><input class="rv-input" id="deadline" type="date" name="deadline"></div>
+    </div>
+  </div>
+  <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Open the round and get the link</button>
+    <a href="{% url 'reviews:hr_cycles' %}" class="rv-btn">Cancel</a></div>
+</form>
+{% endblock %}
