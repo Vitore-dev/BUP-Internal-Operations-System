@@ -277,6 +277,8 @@ def study_bond_verify_grade(request, pk):
         return redirect('employee_services:study_bond_detail', pk=pk)
 
     previous = continuation.previous_application
+    if previous.employee_id == request.user.id:
+        return _denied("You cannot verify your own results. Ask another HR officer, or the Admin, to do this.")
 
     if request.method == 'POST':
         form = GradeVerificationForm(request.POST)
@@ -729,17 +731,41 @@ def link_attachment(request, token, att_id):
     attachment = get_object_or_404(
         StudyBondAttachment, pk=att_id, application=link.application, superseded_at__isnull=True,
     )
+    return _file_response(attachment)
+
+
+def _file_response(attachment):
+    """Hand out one stored file. Only PDFs and images open in the browser; everything else downloads."""
     name = os.path.basename(attachment.file.name)
     content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
     response = FileResponse(
         attachment.file.open('rb'),
-        as_attachment=content_type not in _INLINE_SAFE,   # only PDFs and images open in the browser
+        as_attachment=content_type not in _INLINE_SAFE,
         filename=name,
         content_type=content_type,
     )
     response['X-Content-Type-Options'] = 'nosniff'
     response['Referrer-Policy'] = 'no-referrer'
     return response
+
+
+@never_cache
+@login_required
+@owner_or_admin_hr_required
+def study_bond_attachment(request, pk, att_id):
+    """
+    The only way a signed-in person reaches an attached file. Attachments live in private storage,
+    outside the public /media/ folder, so there is no direct address for them. The same people who
+    may open the application may open its files (the employee, the approver, HR, Admin), and each
+    opening is recorded.
+    """
+    attachment = get_object_or_404(StudyBondAttachment, pk=att_id, application_id=pk)
+    log_action(
+        request, 'STUDY_BOND_FILE_VIEWED', target_user=attachment.application.employee,
+        description=(f'{request.user} opened "{os.path.basename(attachment.file.name)}" '
+                     f'({attachment.get_attachment_type_display()}) on Study Bond application #{pk}.'),
+    )
+    return _file_response(attachment)
 
 
 @never_cache

@@ -28,6 +28,7 @@ urlpatterns = [
     path('study-bond/<int:pk>/approve/', views.study_bond_approver_review, name='study_bond_approver_review'),
     path('study-bond/<int:pk>/finance/', views.study_bond_finance_process, name='study_bond_finance_process'),
     path('study-bond/<int:pk>/pdf/', views.study_bond_pdf_download, name='study_bond_pdf_download'),
+    path('study-bond/<int:pk>/attachment/<int:att_id>/', views.study_bond_attachment, name='study_bond_attachment'),
     path('study-bond/<int:pk>/edit/', views.study_bond_edit, name='study_bond_edit'),
     path('study-bond/<int:pk>/withdraw/', views.study_bond_withdraw, name='study_bond_withdraw'),
     path('study-bond/<int:pk>/resend-link/', views.study_bond_resend_link, name='study_bond_resend_link'),

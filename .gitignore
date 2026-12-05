@@ -16,3 +16,8 @@ media/
 
 # VS Code
 .vscode/
+# Never commit these
+.venv/
+private_media/
+staticfiles/
+data/

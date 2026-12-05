@@ -3,6 +3,8 @@ from django.conf import settings
 from django.utils import timezone
 from decimal import Decimal
 
+from onboarding.models import get_private_storage   # files kept outside the public /media/ folder
+
 
 class StudyBondApplication(models.Model):
     """
@@ -125,7 +127,7 @@ class StudyBondApplication(models.Model):
 
     # ── Finance processes ────────────────────────────────────────────
     date_of_payment = models.DateField(null=True, blank=True)
-    payment_receipt = models.FileField(upload_to='study_bond_receipts/', null=True, blank=True)
+    payment_receipt = models.FileField(upload_to='study_bond_receipts/', storage=get_private_storage, null=True, blank=True)
     finance_processed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -221,7 +223,7 @@ class StudyBondAttachment(models.Model):
         related_name='attachments',
     )
     attachment_type = models.CharField(max_length=30, choices=AttachmentType.choices)
-    file = models.FileField(upload_to='study_bond_attachments/')
+    file = models.FileField(upload_to='study_bond_attachments/', storage=get_private_storage)
     uploaded_at = models.DateTimeField(auto_now_add=True)
     superseded_at = models.DateTimeField(
         null=True, blank=True,

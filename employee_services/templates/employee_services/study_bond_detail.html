@@ -118,7 +118,7 @@
       <thead><tr><th>Type</th><th></th></tr></thead>
       <tbody>
         {% for att in application.current_attachments %}
-        <tr><td>{{ att.get_attachment_type_display }}</td><td><a href="{{ att.file.url }}" class="btn btn-outline btn-sm">View</a></td></tr>
+        <tr><td>{{ att.get_attachment_type_display }}</td><td><a href="{% url 'employee_services:study_bond_attachment' application.pk att.pk %}" class="btn btn-outline btn-sm">View</a></td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -131,7 +131,7 @@
     <table>
       <tbody>
         {% for att in application.superseded_attachments %}
-        <tr><td>{{ att.get_attachment_type_display }}</td><td>replaced {{ att.superseded_at|date:"d M Y" }}</td><td><a href="{{ att.file.url }}" class="btn btn-outline btn-sm">View</a></td></tr>
+        <tr><td>{{ att.get_attachment_type_display }}</td><td>replaced {{ att.superseded_at|date:"d M Y" }}</td><td><a href="{% url 'employee_services:study_bond_attachment' application.pk att.pk %}" class="btn btn-outline btn-sm">View</a></td></tr>
         {% endfor %}
       </tbody>
     </table>

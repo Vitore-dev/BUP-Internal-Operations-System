@@ -8,6 +8,12 @@ def _denied(reason):
     return redirect(f"/accounts/access-denied/?{urlencode({'reason': reason})}")
 
 
+_OWN_APPLICATION = (
+    "You cannot review, approve or pay your own application. "
+    "Ask another person with this role, or the Admin, to do this step."
+)
+
+
 def owner_or_admin_hr_required(view_func):
     """
     Anyone with a legitimate stake in this specific application can view
@@ -39,6 +45,8 @@ def hr_review_required(view_func):
         if request.user.role not in ('HR', 'ADMIN'):
             return _denied(f"HR review requires the HR or Admin role. Your role is {request.user.role or 'unassigned'}.")
         application = get_object_or_404(StudyBondApplication, pk=pk)
+        if application.employee_id == request.user.id:
+            return _denied(_OWN_APPLICATION)
         if application.status != StudyBondApplication.Status.PENDING_HR_REVIEW:
             return redirect('employee_services:study_bond_detail', pk=pk)
         return view_func(request, pk, *args, **kwargs)
@@ -59,6 +67,10 @@ def approver_required(view_func):
                 f"Application #{pk}'s approver is {approver_label}. "
                 f"You're logged in as {request.user.username}."
             )
+        # Nobody decides their own application. The one exception is the Director, who sits at the
+        # top: routing.determine_approver sends the Director's own application to the Director.
+        if application.employee_id == request.user.id and request.user.role != 'DIRECTOR':
+            return _denied(_OWN_APPLICATION)
         if application.status != StudyBondApplication.Status.PENDING_APPROVAL:
             return redirect('employee_services:study_bond_detail', pk=pk)
         return view_func(request, pk, *args, **kwargs)
@@ -71,6 +83,8 @@ def finance_required(view_func):
         if request.user.role not in ('FINANCE', 'ADMIN'):
             return _denied(f"Finance processing requires the Finance or Admin role. Your role is {request.user.role or 'unassigned'}.")
         application = get_object_or_404(StudyBondApplication, pk=pk)
+        if application.employee_id == request.user.id:
+            return _denied(_OWN_APPLICATION)
         if application.status != StudyBondApplication.Status.PENDING_PAYMENT:
             return redirect('employee_services:study_bond_detail', pk=pk)
         return view_func(request, pk, *args, **kwargs)
