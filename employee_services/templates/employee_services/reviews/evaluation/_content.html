@@ -1,0 +1,15 @@
+<table class="rv-table">
+  <tr><td class="rv-key">Employee</td><td>{{ e.employee_name }} ({{ e.employee_email }})</td></tr>
+  <tr><td class="rv-key">Employee's job title</td><td>{{ e.employee_job_title|default:"—" }}</td></tr>
+  <tr><td class="rv-key">Supervisor</td><td>{{ e.supervisor_name }}</td></tr>
+  <tr><td class="rv-key">Supervisor's job title</td><td>{{ e.supervisor_job_title|default:"—" }}</td></tr>
+  <tr><td class="rv-key">Supervisor's department</td><td>{{ e.supervisor_department|default:"—" }}</td></tr>
+  <tr><td class="rv-key">Date of evaluation</td><td>{% if e.evaluation_date %}{{ e.evaluation_date|date:"d F Y" }}{% else %}—{% endif %}</td></tr>
+  <tr><td class="rv-key">Overall rating</td><td>{% if e.overall_rating %}{{ e.overall_rating }} out of 10{% else %}—{% endif %}</td></tr>
+  <tr><td class="rv-key">Goals for the previous review period</td><td>{% if e.previous_goals %}{{ e.get_previous_goals_display }}{% else %}—{% endif %}</td></tr>
+  <tr><td class="rv-key">Comments</td><td>{{ e.comments|default:"—"|linebreaksbr }}</td></tr>
+  <tr><td class="rv-key">Goals for the upcoming review period</td><td>{{ e.upcoming_goals|default:"—"|linebreaksbr }}</td></tr>
+  <tr><td class="rv-key">Areas in which the employee excelled</td><td>{{ e.excelled|default:"—"|linebreaksbr }}</td></tr>
+  <tr><td class="rv-key">Areas in which the employee can improve</td><td>{{ e.can_improve|default:"—"|linebreaksbr }}</td></tr>
+  <tr><td class="rv-key">Signature</td><td>{% if e.signed_name %}Signed electronically by {{ e.signed_name }}, {{ e.signed_at|date:"d F Y H:i" }}{% else %}Not yet signed{% endif %}</td></tr>
+</table>

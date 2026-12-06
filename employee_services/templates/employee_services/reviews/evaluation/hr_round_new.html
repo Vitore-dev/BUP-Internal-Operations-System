@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Start a round{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="page-title">Start a performance evaluation round</div>
+<div class="page-sub">You will get one link to email to every supervisor. Each supervisor says who they are, is emailed a private link, and adds the people they supervise.</div>
+<form method="POST" class="rv">
+  {% csrf_token %}
+  <div class="rv-card">
+    <label class="rv-label" for="name" style="margin-top:0;">Name of the round</label>
+    <input class="rv-input" id="name" name="name" value="{{ default_name }}">
+    <label class="rv-label" for="deadline">Deadline (optional)</label>
+    <input class="rv-input" id="deadline" type="date" name="deadline">
+  </div>
+  <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Open the round</button>
+    <a href="{% url 'reviews:eval_hr_rounds' %}" class="rv-btn">Cancel</a></div>
+</form>
+{% endblock %}

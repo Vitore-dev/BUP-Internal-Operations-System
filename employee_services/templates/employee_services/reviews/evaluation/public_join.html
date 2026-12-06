@@ -1,0 +1,22 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}{{ round.name }}{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>{{ round.name }}</h1>
+  <p class="lead">Please complete a performance evaluation for each person you supervise.{% if round.deadline %} Deadline: {{ round.deadline|date:"d F Y" }}.{% endif %}</p>
+  <form method="POST" class="rv-card">
+    {% csrf_token %}
+    <h2>Who are you?</h2>
+    <p class="rv-muted">You do not need to sign in. We will email your own private link to the address below. On that page you add the people you supervise and fill in a form for each of them.</p>
+    <div class="rv-grid">
+      <div><label class="rv-label" for="fn" style="margin-top:0;">Your first name</label><input class="rv-input" id="fn" name="first_name" autocomplete="given-name" value="{{ posted.first_name }}"></div>
+      <div><label class="rv-label" for="ln" style="margin-top:0;">Your last name</label><input class="rv-input" id="ln" name="last_name" autocomplete="family-name" value="{{ posted.last_name }}"></div>
+    </div>
+    <label class="rv-label" for="em">Your email address</label>
+    <input class="rv-input" id="em" type="email" name="email" autocomplete="email" value="{{ posted.email }}">
+    <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Email me my private link</button></div>
+  </form>
+</div>
+{% endblock %}

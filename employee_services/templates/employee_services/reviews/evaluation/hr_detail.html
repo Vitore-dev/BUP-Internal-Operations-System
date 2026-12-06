@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Evaluation{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+  <div class="page-title" style="margin:0;">{{ e.employee_name }}: {{ e.round.name }}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{% url 'reviews:eval_hr_round' e.round.pk %}" class="btn btn-outline btn-sm">Back to the board</a>
+    <a href="{% url 'reviews:eval_hr_pdf' e.pk %}" class="btn btn-gold btn-sm">Download PDF</a>
+  </div>
+</div>
+<div class="page-sub"><span class="rv-pill">{{ e.get_status_display }}</span>{% if e.release_count %} · released {{ e.release_count }} time{{ e.release_count|pluralize }}{% endif %}</div>
+
+{% if can_act %}
+<div class="card">
+  <div class="card-header"><h2>What to do</h2></div>
+  <div class="card-body rv">
+    {% if e.status == 'WITH_SUPERVISOR' %}
+      <p>With <b>{{ e.supervisor_name }}</b> ({{ e.supervisor_email }}){% if e.invited_at %} for {{ days }} day{{ days|pluralize }}{% else %}. They have not been emailed yet{% endif %}.
+        Use the round's board to resend their link.</p>
+      {% if e.return_note %}<p><b>Last note from HR:</b> {{ e.return_note|linebreaksbr }}</p>{% endif %}
+    {% elif e.status == 'WAITING_HR' %}
+      <p>Submitted and signed by {{ e.supervisor_name }}. <b>The employee has not been sent anything.</b> Read the form below, then release it or send it back.</p>
+      <div class="rv-grid">
+        <form method="POST" action="{% url 'reviews:eval_hr_action' e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="release">
+          <h3>Release to the employee</h3>
+          <p class="rv-muted">Emails the PDF (marked confidential) to <b>{{ e.employee_email }}</b>, with a copy to the supervisor and HR, and keeps the form locked.</p>
+          <div class="rv-actions"><button class="rv-btn rv-btn-primary" type="submit">Release to {{ e.employee_first_name }}</button></div>
+        </form>
+        <form method="POST" action="{% url 'reviews:eval_hr_action' e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="send_back">
+          <h3>Send back to the supervisor</h3>
+          <label class="rv-label" for="sb">What needs to change?</label><textarea class="rv-textarea" id="sb" name="note"></textarea>
+          <div class="rv-actions"><button class="rv-btn" type="submit">Send back</button></div>
+        </form>
+      </div>
+    {% elif e.status == 'RELEASED' %}
+      <p>Released to {{ e.employee_email }}{% if e.released_at %} on {{ e.released_at|date:"d M Y H:i" }}{% endif %}.</p>
+      <form method="POST" action="{% url 'reviews:eval_hr_action' e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="send_back">
+        <h3>Reopen for a correction</h3>
+        <p class="rv-muted">The supervisor amends it and signs again. You then release it, and the employee receives a corrected copy that says it replaces the earlier one. Every version is kept below.</p>
+        <label class="rv-label" for="sb">What needs to change?</label><textarea class="rv-textarea" id="sb" name="note"></textarea>
+        <div class="rv-actions"><button class="rv-btn" type="submit">Reopen</button></div>
+      </form>
+    {% else %}
+      <p>This evaluation was closed.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header"><h2>The evaluation</h2></div>
+  <div class="card-body rv rv-scroll">{% include 'employee_services/reviews/evaluation/_content.html' %}</div>
+</div>
+
+{% if can_act and e.status != 'RELEASED' and e.status != 'CLOSED' %}
+<div class="card">
+  <div class="card-header"><h2>Fix a name or an address</h2></div>
+  <div class="card-body rv">
+    <div class="rv-grid">
+      <form method="POST" action="{% url 'reviews:eval_hr_action' e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="change_supervisor">
+        <h3>Supervisor</h3>
+        <label class="rv-label" for="sf">First name</label><input class="rv-input" id="sf" name="first_name" value="{{ e.supervisor_first_name }}">
+        <label class="rv-label" for="sl">Last name</label><input class="rv-input" id="sl" name="last_name" value="{{ e.supervisor_last_name }}">
+        <label class="rv-label" for="se">Email</label><input class="rv-input" id="se" type="email" name="email" value="{{ e.supervisor_email }}">
+        <div class="rv-actions"><button class="rv-btn" type="submit">Change supervisor</button></div>
+      </form>
+      <form method="POST" action="{% url 'reviews:eval_hr_action' e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="change_employee">
+        <h3>Employee</h3>
+        <label class="rv-label" for="ef">First name</label><input class="rv-input" id="ef" name="first_name" value="{{ e.employee_first_name }}">
+        <label class="rv-label" for="el">Last name</label><input class="rv-input" id="el" name="last_name" value="{{ e.employee_last_name }}">
+        <label class="rv-label" for="ee">Email</label><input class="rv-input" id="ee" type="email" name="email" value="{{ e.employee_email }}">
+        <div class="rv-actions"><button class="rv-btn" type="submit">Change employee</button></div>
+      </form>
+    </div>
+    <p class="rv-muted">Changing the supervisor means the old person's link no longer shows this evaluation.</p>
+  </div>
+</div>
+{% endif %}
+
+{% if can_act and e.status != 'CLOSED' %}
+<div class="card">
+  <div class="card-header"><h2>Close without finishing</h2></div>
+  <div class="card-body rv">
+    <form method="POST" action="{% url 'reviews:eval_hr_action' e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="close">
+      <label class="rv-label" for="cl">Why?</label><textarea class="rv-textarea" id="cl" name="note"></textarea>
+      <div class="rv-actions"><button class="rv-btn rv-btn-danger" type="submit">Close this evaluation</button></div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if submissions %}
+<div class="card">
+  <div class="card-header"><h2>Every version submitted</h2></div>
+  <div class="card-body">
+    <div class="rv-scroll"><table>
+      <thead><tr><th>Version</th><th>Submitted</th><th>Signed as</th><th>From</th><th>Rating</th></tr></thead>
+      <tbody>{% for s in submissions %}<tr><td>{{ s.number }}</td><td>{{ s.submitted_at|date:"d M Y H:i" }}</td><td>{{ s.signed_name }}</td><td>{{ s.signed_ip|default:"—" }}</td><td>{{ s.content.overall_rating|default:"—" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header"><h2>History</h2></div>
+  <div class="card-body">
+    <div class="rv-scroll"><table>
+      <thead><tr><th>When</th><th>Who</th><th>What</th><th>Note</th></tr></thead>
+      <tbody>{% for ev in events %}<tr><td>{{ ev.at|date:"d M Y H:i" }}</td><td>{{ ev.actor|default:"—" }}</td><td>{{ ev.action }}</td><td>{{ ev.note|linebreaksbr }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+{% endblock %}

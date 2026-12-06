@@ -6,7 +6,8 @@ from django.utils import timezone
 
 from .constants import RATINGS
 
-__all__ = ['ReviewCycle', 'Review', 'ReviewObjective', 'ReviewCompetency', 'ReviewSignature', 'ReviewEvent', 'ReviewAccess']
+__all__ = ['ReviewCycle', 'Review', 'ReviewObjective', 'ReviewCompetency', 'ReviewSignature', 'ReviewEvent', 'ReviewAccess',
+           'EvaluationRound', 'Evaluation', 'EvaluationSubmission', 'EvaluationEvent', 'EvaluationAccess']
 
 
 def new_cycle_code():
@@ -192,3 +193,6 @@ class ReviewAccess(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+# The Performance Evaluation tables live in their own file; importing them here keeps Django's model loading and migrations working.
+from .evaluation_models import *  # noqa: E402,F401,F403

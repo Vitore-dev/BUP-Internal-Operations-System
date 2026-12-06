@@ -20,6 +20,7 @@ EMAIL_BUILDERS = {
     'study_bond_': 'employee_services.study_bond_emails',
     # tried in order, so it works whichever version of the review code is installed
     'review_': ('employee_services.reviews.emails', 'reviews.emails'),
+    'evaluation_': 'employee_services.reviews.evaluation_emails',
     'onboarding_': 'onboarding.emails',
 }
 

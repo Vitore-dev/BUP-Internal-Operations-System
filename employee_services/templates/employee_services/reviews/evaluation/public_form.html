@@ -1,0 +1,70 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Evaluation for {{ e.employee_name }}{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <p><a href="{% url 'reviews:eval_link' token %}">&larr; All my evaluations</a></p>
+  <h1>BUP Performance Evaluation: {{ e.employee_name }}</h1>
+  <p class="lead">{{ e.round.name }}. Hello {{ e.supervisor_first_name }}. You do not need to sign in: this link is for you.</p>
+
+  {% if locked %}
+    <div class="rv-note">
+      {% if e.status == 'WAITING_HR' %}You submitted this evaluation. HR will read it and release it to {{ e.employee_first_name }}. Nothing has been sent to them yet.
+      {% elif e.status == 'RELEASED' %}This evaluation has been released to {{ e.employee_first_name }}. If something needs correcting, please ask HR to reopen it.
+      {% endif %}
+    </div>
+    <div class="rv-card">{% include 'employee_services/reviews/evaluation/_content.html' %}</div>
+  {% else %}
+    {% if e.return_note %}<div class="rv-note"><b>Note from HR:</b><br>{{ e.return_note|linebreaksbr }}</div>{% endif %}
+    <form method="POST" class="rv-card">
+      {% csrf_token %}
+      <div class="rv-grid">
+        <div><label class="rv-label" for="ejt" style="margin-top:0;">Employee's job title</label><input class="rv-input" id="ejt" name="employee_job_title" value="{{ data.employee_job_title }}"></div>
+        <div><label class="rv-label" for="ed" style="margin-top:0;">Date of evaluation</label><input class="rv-input" id="ed" type="date" name="evaluation_date" value="{{ data.evaluation_date }}"></div>
+        <div><label class="rv-label" for="sjt">Your job title</label><input class="rv-input" id="sjt" name="supervisor_job_title" value="{{ data.supervisor_job_title }}"></div>
+        <div><label class="rv-label" for="sd">Your department</label><input class="rv-input" id="sd" name="supervisor_department" value="{{ data.supervisor_department }}"></div>
+      </div>
+      <p class="rv-muted">Employee: <b>{{ e.employee_name }}</b>. Supervisor: <b>{{ e.supervisor_name }}</b>.</p>
+
+      <label class="rv-label" for="rating">Overall rating (1 to 10)</label>
+      <select class="rv-input" id="rating" name="overall_rating">
+        <option value="">Choose...</option>
+        {% for n in ratings %}<option value="{{ n }}" {% if data.overall_rating == n|stringformat:"d" %}selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select>
+
+      <label class="rv-label">Goals for the previous review period</label>
+      {% for value, label in goal_choices %}
+      <label class="rv-rating"><input type="radio" name="previous_goals" value="{{ value }}" {% if data.previous_goals == value %}checked{% endif %}>{{ label }}</label>
+      {% endfor %}
+
+      <label class="rv-label" for="comments">Comments (required; if the goals were not met, please explain)</label>
+      <textarea class="rv-textarea" id="comments" name="comments">{{ data.comments }}</textarea>
+      <label class="rv-label" for="ug">Goals for the upcoming review period</label>
+      <textarea class="rv-textarea" id="ug" name="upcoming_goals">{{ data.upcoming_goals }}</textarea>
+      <label class="rv-label" for="ex">Areas in which the employee excelled (optional)</label>
+      <textarea class="rv-textarea" id="ex" name="excelled">{{ data.excelled }}</textarea>
+      <label class="rv-label" for="ci">Areas in which the employee can improve (optional)</label>
+      <textarea class="rv-textarea" id="ci" name="can_improve">{{ data.can_improve }}</textarea>
+
+      <h3>Where the finished evaluation is sent</h3>
+      <p class="rv-muted">HR checks it first. Once HR releases it, the PDF is emailed to the employee at this address, with a copy to you and to HR.</p>
+      <label class="rv-label" for="mail">Employee's email address</label>
+      <input class="rv-input" id="mail" type="email" name="employee_email" value="{{ data.employee_email }}">
+      <label class="rv-rating"><input type="checkbox" name="confirm_email" {% if data.confirm_email %}checked{% endif %}>This evaluation will be emailed to the address above, and it is correct.</label>
+
+      <h3>Certify and sign</h3>
+      <label class="rv-rating"><input type="checkbox" name="certify" {% if data.certify %}checked{% endif %}>{{ certification }}</label>
+      <label class="rv-label" for="sn">Type your full name to sign</label>
+      <input class="rv-input" id="sn" name="signed_name" autocomplete="name" value="{{ data.signed_name }}">
+      <p class="rv-muted">{{ signature_statement }}</p>
+
+      <div class="rv-actions">
+        <button type="submit" name="action" value="save" class="rv-btn">Save draft</button>
+        <button type="submit" name="action" value="submit" class="rv-btn rv-btn-primary">Submit to HR</button>
+      </div>
+      <p class="rv-muted">Submitting locks the form. HR is told it has arrived; the employee receives nothing until HR releases it.</p>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

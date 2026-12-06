@@ -1,0 +1,41 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Evaluations{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>{{ round.name }}</h1>
+  <p class="lead">{% if name %}Hello {{ name }}. {% endif %}You do not need to sign in: this link is for you. It shows only the people you supervise, and you can come back to it any time.{% if round.deadline %} Please finish by {{ round.deadline|date:"d F Y" }}.{% endif %}</p>
+  {% if round.is_open %}
+  <form method="POST" class="rv-card">
+    {% csrf_token %}<input type="hidden" name="action" value="add_staff">
+    <h2>Add someone you supervise</h2>
+    <div class="rv-grid">
+      <div><label class="rv-label" for="af" style="margin-top:0;">First name</label><input class="rv-input" id="af" name="first_name" value="{{ posted.first_name }}"></div>
+      <div><label class="rv-label" for="al" style="margin-top:0;">Last name</label><input class="rv-input" id="al" name="last_name" value="{{ posted.last_name }}"></div>
+      <div><label class="rv-label" for="ae">Their email address</label><input class="rv-input" id="ae" type="email" name="email" value="{{ posted.email }}"></div>
+      <div><label class="rv-label" for="aj">Their job title (optional)</label><input class="rv-input" id="aj" name="job_title" value="{{ posted.job_title }}"></div>
+    </div>
+    <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Add</button></div>
+  </form>
+  {% endif %}
+  {% if evaluations %}
+  <div class="rv-card">
+    <div class="rv-scroll"><table class="rv-table">
+      <thead><tr><th>Employee</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for e in evaluations %}
+        <tr>
+          <td>{{ e.employee_name }}</td>
+          <td>{% if e.status == 'WITH_SUPERVISOR' %}{% if e.return_note %}Sent back by HR{% else %}To do{% endif %}{% elif e.status == 'WAITING_HR' %}Submitted, with HR{% elif e.status == 'RELEASED' %}Released to the employee{% endif %}</td>
+          <td><a class="rv-btn" href="{% url 'reviews:eval_form' token e.pk %}">{% if e.status == 'WITH_SUPERVISOR' %}Fill in{% else %}View{% endif %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  {% else %}
+  <div class="rv-card"><p>Nothing is assigned to you in this round.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

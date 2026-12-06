@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}{{ round.name }}{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+  <div class="page-title" style="margin:0;">{{ round.name }}</div>
+  <a href="{% url 'reviews:eval_hr_rounds' %}" class="btn btn-outline btn-sm">All rounds</a>
+</div>
+<div class="page-sub">{{ total }} evaluation{{ total|pluralize }}{% if round.deadline %} · deadline {{ round.deadline|date:"d M Y" }}{% endif %}
+  {% if round.is_open %}<span class="rv-pill">Open</span>{% else %}<span class="rv-pill" style="background:#FBE4E4;color:#6E1818;">Closed</span>{% endif %}</div>
+
+<div class="rv card" style="padding:18px;">
+  <h2 style="margin-top:0;">The link to send to every supervisor</h2>
+  <p class="rv-muted">Copy it into your own email to all supervisors. Each supervisor opens it, enters their name and email, and is emailed a private link of their own, where they add the people they supervise and fill in the forms. No sign-in is needed.</p>
+  <input class="rv-input" id="rv-round-link" readonly value="{{ link }}" onclick="this.select()">
+  <div class="rv-actions" style="margin-top:12px;">
+    <button type="button" class="rv-btn rv-btn-primary" data-copy="rv-round-link">Copy link</button>
+    <button type="button" class="rv-btn" data-copy="rv-message">Copy a ready-made message</button>
+    {% if can_act %}<form method="POST" style="margin:0;">{% csrf_token %}
+      {% if round.is_open %}<input type="hidden" name="action" value="close_round"><button type="submit" class="rv-btn rv-btn-danger">Close the round</button>
+      {% else %}<input type="hidden" name="action" value="open_round"><button type="submit" class="rv-btn">Open the round again</button>{% endif %}
+    </form>{% endif %}
+  </div>
+  <textarea id="rv-message" class="rv-textarea" readonly style="margin-top:12px;min-height:190px;">{{ message_text }}</textarea>
+  <p class="rv-muted" id="rv-copied" style="margin:8px 0 0;min-height:1.4em;"></p>
+</div>
+
+{% if copy %}
+<div class="rv card" style="padding:18px;border-color:#C9A84C;">
+  <h2 style="margin-top:0;">A link for {{ copy.name }}</h2>
+  <p class="rv-muted">Shown once. It opens only {{ copy.name }}'s own staff ({{ copy.people|join:", " }}). Any earlier link for this person has stopped working.</p>
+  <input class="rv-input" id="rv-link" readonly value="{{ copy.url }}" onclick="this.select()">
+  <div class="rv-actions" style="margin-top:12px;"><button type="button" class="rv-btn rv-btn-primary" data-copy="rv-link">Copy link</button></div>
+  <p class="rv-muted" id="rv-copied" style="margin:8px 0 0;min-height:1.4em;"></p>
+</div>
+{% endif %}
+
+{% if can_act %}
+<div class="card">
+  <div class="card-header"><h2>Optional: add people yourself</h2></div>
+  <div class="card-body rv">
+    <p class="rv-muted">You do not have to: supervisors add their own staff from the link above. If you already have a list, you can paste it here, and then email the supervisors their links. One person per line: <b>employee name, employee email, supervisor name, supervisor email</b>. You can paste straight from Excel (four columns), or separate with commas. Names need a first and a last name. Anyone already in this round is skipped.</p>
+    <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="add">
+      <textarea class="rv-textarea" name="people" style="min-height:140px;" placeholder="Jane Moyo, jane@bup.org.bw, Dr John Smith, john@pennmedicine.upenn.edu">{{ pasted }}</textarea>
+      <div class="rv-actions"><button type="submit" class="rv-btn rv-btn-primary">Add these people</button></div>
+    </form>
+  </div>
+</div>
+
+{% if not_invited %}
+<div class="card">
+  <div class="card-header"><h2>Email the supervisors on your list</h2></div>
+  <div class="card-body rv">
+    <p><b>{{ not_invited }}</b> evaluation{{ not_invited|pluralize }} that you added {{ not_invited|pluralize:"has,have" }} not been sent to a supervisor yet. Each supervisor gets one email with one private link that shows only their own staff.</p>
+    <div class="rv-actions" style="margin-top:8px;"><form method="POST">{% csrf_token %}<input type="hidden" name="action" value="send_invites"><button type="submit" class="rv-btn rv-btn-primary">Email these supervisors now</button></form></div>
+  </div>
+</div>
+{% endif %}
+
+{% if supervisors %}
+<div class="card">
+  <div class="card-header"><h2>Supervisors with evaluations outstanding ({{ supervisors|length }})</h2></div>
+  <div class="card-body">
+    <p class="rv-muted">Resend emails a fresh link. "Get a link to paste" shows a link here instead, to put in your own email. Either way the supervisor's earlier link stops working.</p>
+    <div class="rv-scroll"><table>
+      <thead><tr><th>Supervisor</th><th>Staff</th><th></th></tr></thead>
+      <tbody>{% for s in supervisors %}
+        <tr><td>{{ s.name }}<br><span class="rv-muted">{{ s.email }}</span></td><td>{{ s.people|join:", " }}</td>
+          <td style="white-space:nowrap;">
+            <form method="POST" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="resend"><input type="hidden" name="supervisor_email" value="{{ s.email }}"><button class="btn btn-outline btn-sm" type="submit">Resend email</button></form>
+            <form method="POST" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="copy_link"><input type="hidden" name="supervisor_email" value="{{ s.email }}"><button class="btn btn-outline btn-sm" type="submit">Get a link to paste</button></form>
+          </td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+
+<div class="card">
+  <div class="card-header"><h2>Where every evaluation is</h2></div>
+  <div class="card-body" style="display:flex;flex-wrap:wrap;gap:8px;">
+    <a href="{% url 'reviews:eval_hr_round' round.pk %}" class="btn {% if not wanted %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All ({{ total }})</a>
+    {% for value, label, count in status_counts %}{% if count %}
+    <a href="?status={{ value }}" class="btn {% if wanted == value %}btn-primary{% else %}btn-outline{% endif %} btn-sm">{{ label }} ({{ count }})</a>
+    {% endif %}{% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    {% if rows %}
+    <div class="rv-scroll"><table>
+      <thead><tr><th>Employee</th><th>Status</th><th>Days</th><th>Supervisor</th><th></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.e.employee_name }}<br><span class="rv-muted">{{ row.e.employee_email }}</span></td>
+          <td>{{ row.e.get_status_display }}{% if row.not_invited %} <span class="rv-muted">(not emailed yet)</span>{% endif %}{% if row.sent_back %} <span class="rv-pill">sent back</span>{% endif %}{% if row.overdue %} <span class="badge badge-declined">overdue</span>{% endif %}</td>
+          <td>{{ row.days }}</td>
+          <td>{{ row.e.supervisor_name }}<br><span class="rv-muted">{{ row.e.supervisor_email }}</span></td>
+          <td><a href="{% url 'reviews:eval_hr_detail' row.e.pk %}" class="btn btn-outline btn-sm">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">{% if total %}Nothing matches.{% else %}Nobody has been added yet.{% endif %}</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var box = document.getElementById(button.getAttribute('data-copy'));
+      var note = document.getElementById('rv-copied');
+      function done(ok) { if (note) { note.textContent = ok ? 'Copied. Now paste it into your email.' : 'Could not copy automatically. The text is selected: press Ctrl+C.'; } }
+      box.select();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(box.value).then(function () { done(true); }, function () { done(false); });
+      } else {
+        try { done(document.execCommand('copy')); } catch (e) { done(false); }
+      }
+    });
+  });
+</script>
+{% endblock %}

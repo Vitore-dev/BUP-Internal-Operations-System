@@ -1,0 +1,13 @@
+{% extends 'employee_services/reviews/public/base.html' %}
+{% block title %}Check your email{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div class="rv">
+  <h1>Check your email</h1>
+  <div class="rv-card">
+    <p>We have sent your private link to <b>{{ email }}</b>. Open the email and press <b>Open my evaluations</b>.</p>
+    <p class="rv-muted">It can take a minute or two. Please also look in your junk folder. You can close this page.</p>
+  </div>
+</div>
+{% endblock %}

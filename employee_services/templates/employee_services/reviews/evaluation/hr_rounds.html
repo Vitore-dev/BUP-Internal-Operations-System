@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Performance evaluations{% endblock %}
+
+{% block content %}
+{% include 'employee_services/reviews/_rv_styles.html' %}
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+  <div class="page-title" style="margin:0;">Performance evaluations: rounds</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{% url 'reviews:hr_cycles' %}" class="btn btn-outline btn-sm">Mid-year reviews</a>
+    {% if can_act %}<a href="{% url 'reviews:eval_hr_round_new' %}" class="btn btn-primary btn-sm">+ Start a new round</a>{% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="card-body">
+    {% if rows %}
+    <div class="rv-scroll"><table>
+      <thead><tr><th>Round</th><th>Opened</th><th>Deadline</th><th>People</th><th>With supervisor</th><th>Waiting for HR</th><th>Released</th><th></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.round.name }}{% if not row.round.is_open %} <span class="rv-pill">Closed</span>{% endif %}</td>
+          <td>{{ row.round.created_at|date:"d M Y" }}</td>
+          <td>{% if row.round.deadline %}{{ row.round.deadline|date:"d M Y" }}{% else %}—{% endif %}</td>
+          <td>{{ row.total }}</td><td>{{ row.with_supervisor }}</td><td>{{ row.waiting }}</td><td>{{ row.released }}</td>
+          <td><a href="{% url 'reviews:eval_hr_round' row.round.pk %}" class="btn btn-outline btn-sm">Open board</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="empty">No rounds yet.{% if can_act %} Start one to get the link for your supervisors.{% endif %}</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
